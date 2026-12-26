@@ -134,7 +134,7 @@ learning rounds that can be stepped, played, paused and skipped to the end.
 - [X] T035 [US3] Add the `build` segment to `src/nndemo/demo/steps.py`: three build steps (one neuron, one layer, input-hidden-output connected) labeling each new piece (FR-007), a forward-pass step, an introduction to the learning task, 11 learning steps (one per snapshot; data-model.md says each round is its own step), and a closing step explaining learning in one or two sentences without calculus; set the segment `recap`
 - [X] T036 [US3] Add play/pause (`p`, a round about every 10 seconds) and jump-to-final-round (`e`) to `src/nndemo/demo/app.py`, active only on learning steps, per contracts/presenter-cli.md and data-model.md "State transitions" (`play/pause`, `end`)
 - [X] T037 [US3] In `src/nndemo/cli.py`, compute the learning session at start-up, write the run record unless `--no-record` is given, and print the record path and final accuracy to the terminal (contracts/presenter-cli.md)
-- [ ] T038 [US3] Run `uv run pytest` and `validate_steps()`, then check the Build segment in `uv run nndemo --windowed`, including stepping back through the learning rounds; time a spoken run-through of the Build segment alone and confirm it fits its 3-minute budget (spec time budget; data-model.md `Segment` time budget); if it runs over, lower the auto-play interval in `src/nndemo/demo/app.py` from about 10 s to about 8 s per round, and trim the build-step notes
+- [X] T038 [US3] Run `uv run pytest` and `validate_steps()`, then check the Build segment in `uv run nndemo --windowed`, including stepping back through the learning rounds; time a spoken run-through of the Build segment alone and confirm it fits its 3-minute budget (spec time budget; data-model.md `Segment` time budget); if it runs over, lower the auto-play interval in `src/nndemo/demo/app.py` from about 10 s to about 8 s per round, and trim the build-step notes
 
 **Checkpoint**: Parts, Math and Build segments work, including a learning session that replays identically.
 
@@ -186,7 +186,7 @@ unrehearsed, in 10 minutes or less, going back at least once, using only the ter
 - [X] T047 [P] Write `README.md` at the repository root: what the demo is, `uv sync`, `uv run nndemo`, the keyboard controls, and how to set up an extended display for presenter notes
 - [X] T048 [P] Review every public function in `src/nndemo/core/` for docstrings with array shapes and a plain-language explanation of the math (constitution Principle I)
 - [X] T049 Review all on-screen phrases and notes in `src/nndemo/demo/steps.py` for plain language and consistent terms with the spec's Key Entities, and confirm every step passes `validate_steps()`
-- [ ] T050 Run every scenario in `specs/001-nn-intro-demo/quickstart.md`, including the grayscale readability check, the clicker check and the 10-minute timing rehearsal (SC-001), and fix any failures
+- [X] T050 Run every scenario in `specs/001-nn-intro-demo/quickstart.md`, including the grayscale readability check, the clicker check and the 10-minute timing rehearsal (SC-001), and fix any failures
 - [X] T051 Confirm `uv.lock` is up to date (`uv lock --check`) and that `runs/` is not tracked by git
 
 ---
