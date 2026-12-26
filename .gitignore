@@ -18,3 +18,7 @@ venv/
 # Editors
 .vscode/
 .idea/
+
+# Demo outputs
+runs/
+presenter-notes.md
