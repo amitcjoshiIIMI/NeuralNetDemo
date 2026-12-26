@@ -1,50 +1,98 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# NeuralNetDemo Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Learning-First Clarity
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The project exists to teach how neural networks work. Code MUST be readable by a learner.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- Every public function and class MUST have a docstring stating its purpose, inputs, outputs
+  and array shapes (e.g. `X: (n_samples, n_features)`).
+- The math behind each core operation (forward pass, loss, gradients, parameter updates) MUST
+  be explained next to the code, in comments, docstrings or an accompanying Markdown note.
+- Descriptive names MUST be used over terse ones, except for standard notation (`W`, `b`, `dW`)
+  that is explained where it is introduced.
+- When clarity and performance conflict, clarity wins unless the slowdown blocks learning.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: a learner who cannot follow the code learns nothing from it running correctly.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. From-Scratch Implementation
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Neural network mechanics MUST be implemented by hand with Python and NumPy.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Layers, activations, losses, backpropagation and optimizers MUST be written in this repo.
+- Deep-learning frameworks (PyTorch, TensorFlow, Keras, JAX and similar) MUST NOT be used for
+  model code or automatic differentiation.
+- Such frameworks MAY be used only to cross-check results in tests or comparison notes, and
+  never as a runtime dependency of the core package.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Rationale: writing backprop yourself is the lesson; a framework would hide it.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Simplicity (YAGNI)
+
+Build the smallest design that makes the current feature work.
+
+- No abstraction, configuration option or generalization MAY be added before a concrete
+  feature needs it.
+- Any added complexity (new dependency, extra layer of indirection, performance optimization)
+  MUST be justified in the feature's plan.
+- Prefer plain functions and small classes over frameworks of our own.
+
+Rationale: every extra moving part is one more thing a learner has to understand.
+
+### IV. Reproducibility
+
+Every result MUST be re-runnable to the same outcome.
+
+- All randomness (weight initialization, data shuffling, splits) MUST flow from an explicit
+  seed, passed in or set in one documented place; hidden global randomness is not allowed.
+- Dependencies MUST be pinned in a lock or requirements file committed to the repo.
+- Datasets MUST be either committed (if small) or fetched by a script that pins the source and
+  verifies a checksum.
+
+Rationale: a learner must be able to reproduce a result before they can trust or vary it.
+
+### V. Experiment Tracking
+
+Every training run MUST leave a record.
+
+- A run MUST save its full configuration (hyperparameters, seed, dataset, code version or git
+  commit), per-epoch metrics (at least loss) and final results.
+- Records MUST be written in a plain, human-readable format (JSON, CSV or Markdown) under a
+  single documented runs directory.
+- Large generated outputs (weights, plots) MUST NOT be committed unless small and used in docs.
+
+Rationale: comparing runs is how a learner sees what each change actually does.
+
+## Technology Constraints
+
+- Language: Python 3 (version pinned in project config).
+- Core dependency: NumPy. Plotting (e.g. Matplotlib) and test tooling (pytest) are allowed.
+- Any other runtime dependency MUST be justified under Principle III.
+- Notebooks MAY be used for walkthroughs, but reusable logic MUST live in importable modules,
+  not only in notebooks.
+
+## Development Workflow & Quality Gates
+
+- Testing is deliberately light: automated tests (pytest) are REQUIRED for core math and
+  training logic, including at least one numerical gradient check per layer or loss type.
+  Demos, notebooks, plotting and scripts are exempt.
+- Tests MAY be written before or after the code, but a change to core math MUST NOT be merged
+  while its tests fail.
+- Each feature follows the Spec Kit flow: specify → plan → tasks → implement. The plan MUST
+  include a Constitution Check confirming compliance with Principles I–V.
+- Before a change is considered done, a reviewer (human or agent) MUST confirm that docs and
+  explanations were updated alongside the code.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution supersedes other project practices. Where a guide or plan conflicts with
+  it, the constitution wins until it is amended.
+- Amendments are made through `/speckit-constitution`, recorded with a Sync Impact Report, and
+  committed with a message stating the new version.
+- Versioning follows semantic versioning: MAJOR for removing or redefining a principle, MINOR
+  for adding a principle or materially expanding guidance, PATCH for clarifications and wording.
+- Compliance is checked in every feature plan's Constitution Check and during review. Any
+  deliberate deviation MUST be documented with its justification in that feature's plan.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-26
