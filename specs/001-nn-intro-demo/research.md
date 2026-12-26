@@ -22,6 +22,14 @@ Each entry records a decision, why it was chosen, and what else was considered.
 
 ## R2. Example task and dataset
 
+> **Updated by CR-002 (2026-12-26)**: the same 16 points are now presented as room readings:
+> x = temperature (0 to 1 maps to 11 to 31 °C), y = humidity (0 to 1 maps to 0 to 100%). Inside
+> the circle = comfortable (about 18 to 24 °C, 35 to 65%); outside = uncomfortable. Chosen over
+> ripe fruit (abstract measurements), a delivery zone (students could just measure distance) and
+> a healthy medical range (needs care with accuracy claims), because comfort is familiar, has
+> a real use (smart thermostats), and shows why a straight line fails: too hot and too cold are
+> both uncomfortable. The readings are illustrative, not measured data.
+
 - **Decision**: 16 fixed points in a square: 8 on a small inner ring (group "inside") and 8 on
   a larger outer ring (group "outside"). The network decides from the two coordinates which
   group a point is in.

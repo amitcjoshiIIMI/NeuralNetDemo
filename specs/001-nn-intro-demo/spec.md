@@ -29,6 +29,23 @@ Network. It can be a 10-minute demonstration."
 - **Affects**: User Story 2 (acceptance scenario 4), FR-006a, FR-016; Scene kinds `straight_line`,
   `dataset` and `learning` in data-model.md; tasks T052 to T057.
 
+### CR-002 (2026-12-26): Give the example task a realistic background
+
+- **Source**: Presenter feedback: "inside or outside a circle" feels abstract.
+- **Problem**: The learning task is presented as a geometry exercise, so students cannot connect
+  it to anything a neural network would really be used for.
+- **Change**: The dots MUST be presented as **room readings**: temperature (across) and
+  humidity (up). Readings inside the circle are **comfortable** (the comfort zone); readings
+  outside are **uncomfortable** (too hot, too cold, too humid or too dry). The demo MUST give
+  this background once, in plain language, when the task is introduced, including where such a
+  task appears in real life (for example a smart thermostat deciding whether to act), and MUST
+  explain why a straight line cannot solve it (too hot and too cold are both uncomfortable).
+  Plots MUST show real units (°C and % humidity). The underlying numbers, network and learning
+  session are unchanged.
+- **Affects**: User Stories 1 to 3 wording; FR-006a (group names); new FR-008a; Assumptions;
+  research.md R2; data-model.md `Dataset`; tasks T058 to T065. Supersedes the group names in
+  CR-001.
+
 ## Clarifications
 
 ### Session 2026-12-26
@@ -37,6 +54,8 @@ Network. It can be a 10-minute demonstration."
   learning run where the weights change over a few rounds and accuracy visibly improves.
 - Q: Is the demo presenter-led only, or must students run it on their own too? → A:
   Presenter-led only, shown on a projector.
+- Q (CR-002): Which real-world story should the dots represent? → A: Room comfort: temperature
+  and humidity readings, comfortable inside the comfort zone and uncomfortable outside it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -95,9 +114,9 @@ two-input neuron by hand, given the inputs, weights, bias and activation rule.
    what the output would be with and without the activation, and says in one sentence why the
    activation matters.
 4. **Given** the "why the dimmer switch matters" step shows dots for the first time, **When**
-   a student looks at it, **Then** the screen shows the circle, names the two groups "inside the
-   circle" and "outside the circle", and says in one line that the dots are a preview of the task
-   the network will learn later (CR-001).
+   a student looks at it, **Then** the screen shows the comfort zone, names the two groups
+   "comfortable" and "uncomfortable", and says in one line that the dots are a preview of the
+   task the network will learn later (CR-001, CR-002).
 
 ---
 
@@ -131,6 +150,10 @@ from one neuron to a network with one hidden layer.
    makes the error smaller").
 5. **Given** the learning session, **When** it runs, **Then** it takes no more than about 2
    minutes, and the presenter can pause it or step through it one round at a time.
+6. **Given** the task is introduced before the learning session, **When** the presenter shows
+   it, **Then** the demo explains that each dot is a room reading (temperature and humidity)
+   labeled comfortable or uncomfortable, names a real use (a smart thermostat), shows the axes
+   in °C and % humidity, and explains why no straight line can separate the groups (CR-002).
 
 ---
 
@@ -221,15 +244,21 @@ within 10 minutes, including going back once to repeat a step.
 - **FR-006**: The demo MUST show at least one activation function and explain why networks need
   one, by comparing the result with and without it.
 - **FR-006a**: Every screen that shows the example dots MUST name the two groups in words
-  ("inside the circle", "outside the circle"), not by color or marker alone. Screens that show the
-  dots without the network's learned boundary MUST also draw the circle. The first screen to show
-  the dots MUST introduce them in one line as the task the network will learn later (CR-001).
+  ("comfortable", "uncomfortable"), not by color or marker alone. Screens that show the dots
+  without the network's learned boundary MUST also draw the comfort zone. The first screen to
+  show the dots MUST introduce them in one line as the task the network will learn later
+  (CR-001; group names updated by CR-002).
 
 **Content: building a network**
 - **FR-007**: The demo MUST show a network being assembled in at least three stages, from a
   single neuron to a network with input, hidden and output layers.
 - **FR-008**: The demo MUST show an example input flowing through the assembled network, layer
   by layer, to an output.
+- **FR-008a**: When the learning task is introduced, the demo MUST explain in plain language
+  that each dot is a room reading (temperature and humidity), that people labeled each reading
+  comfortable or uncomfortable, where a task like this is used in real life, and why no single
+  straight line can separate the groups. Every plot of the dots MUST label its axes with real
+  units (°C, % humidity) (CR-002).
 - **FR-009**: The demo MUST include a short learning session in which the weights change over
   several rounds and the number of correct answers visibly improves, with the change in weights
   and correct answers shown after each round.
@@ -264,6 +293,8 @@ within 10 minutes, including going back once to repeat a step.
   the other.
 - **Bias**: a number added inside a neuron that shifts its output up or down.
 - **Activation function**: the rule a neuron applies to its combined input to decide its output.
+- **Room reading**: one example: a temperature and a humidity, labeled comfortable or
+  uncomfortable. Shown as a dot.
 - **Demo step**: one screen-sized unit of the presentation, belonging to one segment, that the
   presenter moves between.
 
@@ -292,8 +323,10 @@ within 10 minutes, including going back once to repeat a step.
   neural networks, calculus or programming.
 - The demo runs on the presenter's own computer and is projected for the class; no internet
   connection is required during the session.
-- The example task is a small, relatable toy problem (for example, deciding from two simple
-  inputs whether a point falls in one group or another), chosen so every number fits on screen.
+- The example task is a small, relatable problem: deciding from a room's temperature and
+  humidity whether it feels comfortable (CR-002). The 16 readings are illustrative, not measured
+  data; the comfort zone is roughly 18 to 24 °C and 35 to 65% humidity. The network works on the
+  readings rescaled to 0 to 1, which the demo mentions in one sentence.
 - One activation function is explained in depth; others may be mentioned by name only.
 - The learning session is shown, but its detailed math (gradients, calculus, backpropagation
   formulas) is out of scope for the 10-minute version; it is explained only in plain language.

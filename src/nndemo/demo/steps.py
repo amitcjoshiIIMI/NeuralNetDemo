@@ -116,7 +116,7 @@ def _parts() -> list[Step]:
             "The input layer",
             ["Where the numbers come in.", "No calculating happens here."],
             "The input layer just holds the numbers we give the network. In our example each "
-            "dot is described by two numbers: how far across it is and how far up it is.",
+            "room is described by two numbers: its temperature and its humidity.",
         ),
         "neuron": (
             "A neuron",
@@ -133,9 +133,9 @@ def _parts() -> list[Step]:
         ),
         "output_layer": (
             "The output layer",
-            ["The network's answer.", "Here: how sure it is the dot is inside."],
+            ["The network's answer.", "Here: how sure it is the room is comfortable."],
             "The output layer gives the network's answer. Ours has one neuron that says how "
-            "sure the network is that a dot is inside the circle, from 0 (no) to 1 (yes).",
+            "sure the network is that a room is comfortable, from 0 (no) to 1 (yes).",
         ),
         "weight": (
             "A weight",
@@ -235,10 +235,11 @@ def _math() -> list[Step]:
              "Without it, every layer just draws straight lines."],
             f"Without the dimmer switch the neuron would just output {_fmt(z)}. That might seem "
             "fine, but here's the catch. On the right is a preview of the task we'll teach the "
-            "network later: 16 dots, 8 inside a circle (round dots) and 8 outside it (crosses), "
+            "network later: 16 room readings, 8 comfortable (round dots, inside the comfort "
+            "zone) and 8 uncomfortable (crosses), "
             "and the network must sort them. Without the dimmer switch, stacking any number of "
             "layers still only gives a straight-line rule, and as the dashed line shows, no "
-            "straight line can separate the dots inside the circle from the ones outside. The "
+            "straight line can separate the comfortable readings from the others. The "
             "bend in the curve is what lets networks learn curved, real-world patterns.",
             Scene("straight_line", {"z": z, "output": out}),
         ),
@@ -277,24 +278,34 @@ def _build(session: LearningSession) -> list[Step]:
         ),
         Step(
             "build",
-            "Send a dot through the network",
-            ["Numbers flow from left to right, layer by layer.",
-             "Every neuron does the same four steps."],
-            "Let's send one dot through. Its two numbers go in on the left, every hidden neuron "
-            "does the same multiply, add, nudge and dimmer-switch steps we just did, and the "
-            "output neuron does the same with their results. Right now the weights are random, "
-            "so the answer is just a guess.",
-            Scene("network", {"sizes": [2, 4, 1], "trace_round": 0, "point": 0}),
+            "The task: is this room comfortable?",
+            ["Each dot is a room reading: temperature and humidity.",
+             "People labeled each one comfortable or uncomfortable.",
+             "Too hot or too cold are both uncomfortable."],
+            "Here's a real job for our network: the dots you saw earlier on the dimmer-switch "
+            "slide. Imagine a smart thermostat. It reads a room's temperature and humidity and "
+            "has to decide: will people feel comfortable, or should it switch on the heating, "
+            "cooling or dehumidifier? Each dot is one reading, temperature across and humidity "
+            "up, and people have labeled each one. The 8 round dots in the middle were "
+            "comfortable: roughly 18 to 24 degrees and 35 to 65 percent humidity. The 8 crosses "
+            "were not: too hot, too cold, too humid or too dry. Notice the uncomfortable rooms "
+            "lie on every side, so no single straight line can separate them. That's why the "
+            "network needs its hidden layer. One detail: networks work best when inputs are a "
+            "similar size, so we rescale each reading to a number from 0 to 1 before it goes in.",
+            Scene("dataset", {}),
         ),
         Step(
             "build",
-            "The task: inside or outside?",
-            ["16 dots: 8 inside the circle, 8 outside.", "The network sees only each dot's position."],
-            "Here's the job we'll teach it: the dots you saw earlier on the dimmer-switch slide. "
-            "There are 16 dots: 8 inside the circle and 8 outside. "
-            "The network only gets each dot's position, across and up, and must answer inside "
-            "or outside. No single straight line can do this, so it needs that hidden layer.",
-            Scene("dataset", {}),
+            "Send a room reading through the network",
+            ["Numbers flow from left to right, layer by layer.",
+             "Every neuron does the same four steps."],
+            "Let's send one reading through: 24 degrees and 50 percent humidity, rescaled to two "
+            "numbers between 0 and 1. They go in on the left, every hidden neuron does the same "
+            "multiply, add, nudge and dimmer-switch steps we just did, and the output neuron "
+            "does the same with their results. The output is how sure the network is that the "
+            "room is comfortable. Right now the weights are random, so the answer is just a "
+            "guess.",
+            Scene("network", {"sizes": [2, 4, 1], "trace_round": 0, "point": 0}),
         ),
     ]
     for snap in session.snapshots:
@@ -305,7 +316,7 @@ def _build(session: LearningSession) -> list[Step]:
                        "Shading shows what the network currently thinks."]
             notes = (f"Before any learning, with random weights, the network gets {correct} of "
                      f"{n_points} right: no better than guessing. The shading shows where it "
-                     "currently thinks 'inside' is. Line thickness shows each weight's size.")
+                     "currently thinks the comfort zone is. Line thickness shows each weight's size.")
         else:
             title = f"Learning: round {snap.round} of {session.config.rounds}"
             phrases = [f"{correct} of {n_points} correct.",
@@ -313,12 +324,13 @@ def _build(session: LearningSession) -> list[Step]:
             notes = (f"Round {snap.round}: after {snap.updates} small nudges, it gets "
                      f"{correct} of {n_points} right.")
             if snap.round == 1:
-                notes += (" Each round, the network guesses all 16 dots, measures how wrong it "
+                notes += (" Each round, the network guesses all 16 readings, measures how wrong it "
                           "was, and nudges every weight a tiny bit in the direction that "
                           "reduces the error. Watch the lines change thickness and the shaded "
                           "region reshape itself.")
             if snap.round == session.config.rounds:
-                notes += " The shaded region now wraps around the inside dots."
+                notes += (" The shaded region now wraps around the comfortable readings: the "
+                          "network has found the comfort zone.")
         steps.append(Step("build", title, phrases, notes,
                           Scene("learning", {"round": snap.round})))
     steps.append(
@@ -332,7 +344,8 @@ def _build(session: LearningSession) -> list[Step]:
             "weight a little in the direction that makes the error smaller, and repeat many "
             f"times. After {final.updates} nudges it went from "
             f"{round(first.accuracy * n_points)} to {round(final.accuracy * n_points)} correct. "
-            "Nobody told it the rule 'inside the circle'; it found it from examples.",
+            "Nobody told it the rule '18 to 24 degrees and 35 to 65 percent'; it found the "
+            "comfort zone from labeled examples. That's the big idea behind real systems too.",
             Scene("text", {}),
         )
     )
@@ -383,7 +396,7 @@ def _deep() -> list[Step]:
             "Deeper isn't automatically better",
             ["More layers need more examples to learn from.", "They also take more computing."],
             "One caution: deeper isn't automatically better. More layers means more weights to "
-            "learn, which needs more examples and more computing time. For our simple circle "
+            "learn, which needs more examples and more computing time. For our simple comfort "
             "task, one hidden layer was plenty.",
             Scene("text", {}),
         ),

@@ -212,6 +212,28 @@ wording.
 
 ---
 
+## Phase 10: Change Request CR-002 - A realistic background for the task (User Stories 1 to 3)
+
+**Goal**: The learning task reads as a real problem: deciding whether a room is comfortable from
+its temperature and humidity (spec CR-002, FR-008a, FR-006a, User Story 3 scenario 6).
+
+**Independent Test**: Render every step that shows dots or describes the task: axes read in °C
+and % humidity, groups are "comfortable" / "uncomfortable", the circle is labeled "comfort
+zone", and "The task" step explains the background, a real use and why a straight line fails.
+
+- [X] T058 [US3] Add `TEMPERATURE_RANGE`, `HUMIDITY_RANGE` and `to_readings(X)` to `src/nndemo/core/data.py` and update its module docstring to tell the room-comfort story, per data-model.md `Dataset.X` and `Dataset.y` (real units); the generated values must not change
+- [X] T059 [US3] Add tests to `tests/unit/test_training.py`: `to_readings` maps the centre to 21 °C and 50%, every comfortable reading lies within 18 to 24 °C and 35 to 65% humidity, and every uncomfortable reading lies outside that range on at least one axis
+- [X] T060 [US3] In `src/nndemo/demo/render.py`, label dot-plot axes "temperature (°C)" and "humidity (%)" with ticks in real units, rename the legend groups "comfortable" / "uncomfortable", and label the dashed circle "comfort zone" (spec FR-006a, FR-008a; data-model.md `Scene`)
+- [X] T061 [US3] In `src/nndemo/demo/render.py`, show the example reading in real units on the "send a reading through" step (e.g. "24 °C, 50% humidity → 0.65, 0.50") and phrase the verdict as comfortable / uncomfortable
+- [X] T062 [US3] Rewrite "The task" step in `src/nndemo/demo/steps.py` (title "The task: is this room comfortable?"): readings labeled by people, a smart-thermostat use, why a straight line fails (too hot and too cold are both uncomfortable), and one sentence on rescaling readings to 0 to 1 (FR-008a)
+- [X] T063 [US1] [US2] [US3] Update wording in `src/nndemo/demo/steps.py` that refers to dots, circles or inside/outside: Parts (input and output layer), Math (dimmer-switch preview), Build (send a reading through, learning rounds, "What just happened?") and the segment recaps, keeping data-model.md `Step.on_screen` limits
+- [X] T064 [US3] Run `uv run pytest` and `validate_steps()`, re-render every step, and check the new wording, units and that nothing overlaps
+- [X] T065 [P] Update `README.md` and the Build and Math rows of `specs/001-nn-intro-demo/quickstart.md` to describe the room-comfort task
+
+**Checkpoint**: CR-002 done; the demo teaches the same network on a task students recognize.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -220,6 +242,7 @@ wording.
 - **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
 - **User Stories (Phase 3+)**: All depend on Foundational phase completion
 - **Polish (Final Phase)**: Depends on all desired user stories being complete
+- **Change Request CR-002 (Phase 10)**: Depends on Phase 9 (CR-001); T058 to T064 run in order (shared files), T065 can run alongside
 - **Change Request CR-001 (Phase 9)**: Depends on Phase 4 (US2) and Phase 5 (US3) being complete, because it edits their screens; T052 to T056 run in order (same files), T057 can run alongside
 
 ### User Story Dependencies

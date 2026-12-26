@@ -17,7 +17,8 @@ from matplotlib.figure import Figure
 
 from nndemo import config
 from nndemo.core.activations import sigmoid
-from nndemo.core.data import CENTER, INNER_RADIUS, OUTER_RADIUS, ring_dataset
+from nndemo.core.data import (CENTER, HUMIDITY_RANGE, INNER_RADIUS, OUTER_RADIUS,
+                              TEMPERATURE_RANGE, ring_dataset, to_readings)
 from nndemo.core.network import DenseLayer, Network
 from nndemo.core.training import LearningSession
 from nndemo.demo.steps import Step
@@ -69,8 +70,8 @@ def render_step(fig: Figure, step: Step, ctx: RenderContext) -> None:
     elif kind == "straight_line":
         draw_straight_line(fig, p)
     elif kind == "dataset":
-        ax = fig.add_axes([0.3, 0.29, 0.4, 0.58])
-        draw_dataset(ax, show_circle=True)
+        ax = fig.add_axes([0.27, 0.3, 0.4, 0.55])
+        draw_dataset(ax, show_circle=True, legend_right=True)
     elif kind == "learning":
         draw_learning(fig, p, ctx)
     elif kind == "comparison":
@@ -321,7 +322,14 @@ def draw_network_scene(ax: Axes, p: dict, ctx: RenderContext) -> None:
     if values is not None:
         out = values[-1][0]
         x_out, _ = _positions(sizes, VALUE_DX, VALUE_DY)[-1][0]
-        verdict = "inside" if out > 0.5 else "outside"
+        verdict = "comfortable" if out > 0.5 else "uncomfortable"
+        temp, hum = to_readings(X[p["point"]: p["point"] + 1])[0]
+        ax.text((len(sizes) - 1) * VALUE_DX / 2, max(y for c in _positions(sizes, VALUE_DX,
+                VALUE_DY) for _, y in c) + VALUE_R + 0.5,
+                f"Room reading: {temp:.0f} \u00b0C, {hum:.0f}% humidity  \u2192  rescaled to "
+                f"{values[0][0]:.2f} and {values[0][1]:.2f}", fontsize=LABEL + 2, ha="center",
+                va="bottom", color=C["text"])
+        ax.set_ylim(ax.get_ylim()[0], ax.get_ylim()[1] + 1.0)
         ax.text(x_out + VALUE_R + 0.4, 0, f"\u2192 {out:.2f}\n({verdict}?)", fontsize=LABEL + 2,
                 ha="left", va="center", color=C["text"])
         ax.set_xlim(ax.get_xlim()[0], ax.get_xlim()[1] + 1.2)
@@ -468,7 +476,7 @@ def draw_straight_line(fig: Figure, p: dict) -> None:
     ax = fig.add_axes([0.52, 0.27, 0.34, 0.47])
     draw_dataset(ax, show_circle=True)
     ax.plot([0, 1], [0.08, 0.92], color=C["text"], linewidth=4, linestyle="--")
-    ax.text(0.5, 1.14, "Preview of a later task: is each dot inside or outside the circle?",
+    ax.text(0.5, 1.14, "Preview of a later task: which room readings are comfortable?",
             fontsize=LABEL, fontweight="bold", ha="center", va="bottom", transform=ax.transAxes)
     ax.text(0.5, 1.03, "Any straight line (dashed) gets some dots wrong", fontsize=LABEL,
             ha="center", va="bottom", transform=ax.transAxes)
@@ -477,14 +485,16 @@ def draw_straight_line(fig: Figure, p: dict) -> None:
 # --- The dataset and learning -----------------------------------------------------------------
 
 
-def draw_dataset(ax: Axes, show_circle: bool = True, predictions: np.ndarray | None = None) -> None:
-    """The 16 dots: circles are inside, crosses are outside; rings mark wrong answers."""
+def draw_dataset(ax: Axes, show_circle: bool = True, predictions: np.ndarray | None = None,
+                 legend_right: bool = False) -> None:
+    """The 16 room readings: circles are comfortable, crosses are uncomfortable; rings mark
+    wrong answers. Axes are in real units (CR-002)."""
     X, y = ring_dataset()
     inside = y[:, 0] == 1
     ax.scatter(X[inside, 0], X[inside, 1], s=320, marker="o", c=C["inside"],
-               edgecolors=C["text"], linewidths=2, zorder=4, label="inside the circle")
+               edgecolors=C["text"], linewidths=2, zorder=4, label="comfortable")
     ax.scatter(X[~inside, 0], X[~inside, 1], s=360, marker="X", c=C["outside"],
-               edgecolors=C["text"], linewidths=1.5, zorder=4, label="outside the circle")
+               edgecolors=C["text"], linewidths=1.5, zorder=4, label="uncomfortable")
     if predictions is not None:
         wrong = (predictions[:, 0] > 0.5) != inside
         if wrong.any():
@@ -494,14 +504,25 @@ def draw_dataset(ax: Axes, show_circle: bool = True, predictions: np.ndarray | N
         radius = (INNER_RADIUS + OUTER_RADIUS) / 2
         ax.add_patch(mpatches.Circle((CENTER, CENTER), radius, fill=False, linestyle="--",
                                      linewidth=2.5, edgecolor=C["neutral"]))
+        ax.text(CENTER, CENTER + radius + 0.02, "comfort zone", fontsize=LABEL, ha="center",
+                va="bottom", color=C["neutral"], style="italic")
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    # Groups are named in full, not by colour or marker alone (spec FR-006a, CR-001).
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=LABEL,
-              frameon=False, markerscale=0.7)
+    ticks = [0, 0.5, 1]
+    (t0, t1), (h0, h1) = TEMPERATURE_RANGE, HUMIDITY_RANGE
+    ax.set_xticks(ticks, [f"{t0 + (t1 - t0) * t:.0f}" for t in ticks])
+    ax.set_yticks(ticks, [f"{h0 + (h1 - h0) * t:.0f}" for t in ticks])
+    ax.tick_params(labelsize=LABEL)
+    ax.set_xlabel("temperature (\u00b0C)", fontsize=LABEL, labelpad=2)
+    ax.set_ylabel("humidity (%)", fontsize=LABEL, labelpad=2)
+    # Groups are named in full, not by colour or marker alone (spec FR-006a).
+    if legend_right:
+        ax.legend(loc="center left", bbox_to_anchor=(1.04, 0.5), ncol=1, fontsize=LABEL,
+                  frameon=False, markerscale=0.7, handletextpad=0.3, labelspacing=1.2)
+    else:
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=LABEL,
+                  frameon=False, markerscale=0.7, columnspacing=1.2, handletextpad=0.3)
 
 
 def draw_learning(fig: Figure, p: dict, ctx: RenderContext) -> None:
@@ -511,7 +532,7 @@ def draw_learning(fig: Figure, p: dict, ctx: RenderContext) -> None:
     left = fig.add_axes([0.02, 0.24, 0.46, 0.62])
     draw_network(left, list(ctx.session.config.layer_sizes), weights=snap.weights)
 
-    ax = fig.add_axes([0.55, 0.27, 0.32, 0.55])
+    ax = fig.add_axes([0.5, 0.29, 0.31, 0.53])
     g = np.linspace(0, 1, 160)
     gx, gy = np.meshgrid(g, g)
     grid = net.forward(np.column_stack([gx.ravel(), gy.ravel()])).reshape(gx.shape)
@@ -524,8 +545,8 @@ def draw_learning(fig: Figure, p: dict, ctx: RenderContext) -> None:
     ax.text(0.5, 1.04, f"Round {snap.round} of {ctx.session.config.rounds}   \u00b7   "
             f"{correct} of {len(X)} correct", fontsize=LABEL + 4, fontweight="bold",
             ha="center", va="bottom", transform=ax.transAxes)
-    fig.text(0.885, 0.62, "dotted =\nnetwork\nsays\n'inside'", fontsize=LABEL, va="center")
-    fig.text(0.885, 0.38, "plain =\nnetwork\nsays\n'outside'", fontsize=LABEL, va="center")
+    fig.text(0.835, 0.66, "dotted =\nnetwork says\n'comfortable'", fontsize=LABEL, va="center")
+    fig.text(0.835, 0.44, "plain =\nnetwork says\n'uncomfortable'", fontsize=LABEL, va="center")
 
 
 def draw_comparison(fig: Figure, p: dict) -> None:

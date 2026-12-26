@@ -1,6 +1,6 @@
 import numpy as np
 
-from nndemo.core.data import ring_dataset
+from nndemo.core.data import ring_dataset, to_readings
 from nndemo.core.training import TrainingConfig, run_learning_session
 
 
@@ -40,3 +40,14 @@ def test_learning_session_is_reproducible():
         assert sa.loss == sb.loss and sa.accuracy == sb.accuracy
         for (Wa, ba), (Wb, bb) in zip(sa.weights, sb.weights):
             assert np.array_equal(Wa, Wb) and np.array_equal(ba, bb)
+
+
+def test_readings_in_real_units_match_the_comfort_story():
+    X, y = ring_dataset()
+    assert np.allclose(to_readings(np.array([[0.5, 0.5]])), [[21.0, 50.0]])
+    readings = to_readings(X)
+    comfy = y[:, 0] == 1
+    temp, hum = readings[:, 0], readings[:, 1]
+    in_zone = (temp >= 18) & (temp <= 24) & (hum >= 35) & (hum <= 65)
+    assert in_zone[comfy].all()
+    assert not in_zone[~comfy].any()

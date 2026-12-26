@@ -8,7 +8,8 @@ shows on a projector:
 2. **The math in plain language**: one neuron worked through with small numbers you can check
    by hand.
 3. **How a network is built**, step by step, and a short **learning session** where the network
-   learns to tell whether a dot is inside or outside a circle.
+   learns to tell, like a smart thermostat, whether a room is comfortable from its temperature
+   and humidity.
 4. **When a network becomes "deep"**: two or more hidden layers.
 
 All the neural network math is written from scratch with NumPy (no machine-learning

@@ -48,8 +48,8 @@ With the window focused, press Right arrow through the whole demo and check:
 | Segment | Check | Spec |
 |---------|-------|------|
 | Parts | All seven parts highlighted one at a time, each with a name and a description; highlight visible in grayscale | Story 1, FR-001/002, FR-016 |
-| Math | Four stages with each intermediate number; sigmoid read from the curve; with/without activation compared; the dimmer-switch screen shows the circle, a "preview of a later task" caption and the legend "inside the circle" / "outside the circle" | Story 2, FR-003 to FR-006a, CR-001 |
-| Build | Three build stages; values flow layer by layer; 10 learning rounds with accuracy rising | Story 3, FR-007 to FR-009a |
+| Math | Four stages with each intermediate number; sigmoid read from the curve; with/without activation compared; the dimmer-switch screen shows the circle, a "preview of a later task" caption, the comfort zone and the legend "comfortable" / "uncomfortable" | Story 2, FR-003 to FR-006a, CR-001, CR-002 |
+| Build | Three build stages; "The task: is this room comfortable?" explains the readings, a smart-thermostat use and why a straight line fails, with axes in °C and % humidity; a room reading (24 °C, 50%) flows layer by layer; 10 learning rounds with accuracy rising | Story 3, FR-007 to FR-009a, CR-002 |
 | Deep | Hidden layers added one at a time; label changes from "shallow" to "deep" at 2 hidden layers | Story 4, FR-010/011 |
 | Summary | Key terms recapped | FR-012 |
 

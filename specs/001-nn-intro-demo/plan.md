@@ -23,6 +23,13 @@ See [research.md](./research.md) for the decisions behind this approach.
   change in `src/nndemo/demo/render.py` and `src/nndemo/demo/steps.py`; no change to the core
   math, dependencies or structure. Constitution Check re-run: still passes (Principle I, clarity,
   is the motivation for the change).
+- **CR-002 (2026-12-26)**: The dots become room readings: temperature across (11 to 31 °C) and
+  humidity up (0 to 100%); inside the circle is the comfort zone. `nndemo.core.data` gains the
+  unit ranges and a function converting the 0-to-1 values to °C and %, so the numbers the
+  network sees are unchanged (same dataset, seed and learning session). Presentation changes
+  in `render.py` (axis units, group names "comfortable" / "uncomfortable", comfort-zone label)
+  and `steps.py` (task background, real-life use, rescaling sentence). Constitution Check
+  re-run: still passes; no new dependencies.
 
 ## Technical Context
 
