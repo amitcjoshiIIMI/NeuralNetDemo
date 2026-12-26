@@ -1,0 +1,20 @@
+# Claude Code local settings (may hold personal or credential data)
+.claude/settings.local.json
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+.env.*
+
+# Editors
+.vscode/
+.idea/
